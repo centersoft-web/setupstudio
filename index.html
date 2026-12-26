@@ -358,7 +358,10 @@ footer {
 <option value="x64compatible">Somente sistemas compatíveis com x64</option>
 <option value="x86compatible">Compatível com x86</option>
 </select>
-<label for="compression">Compactação</label>
+  <label for="signTool">Nome da ferramenta de assinatura (SignTool)</label>
+  <input id="signTool" placeholder="MeuCertificado">
+  <p class="hint">Opcional. Informe o nome cadastrado em Tools → Configure Sign Tools no Inno Setup. Gera SignTool=Nome na seção [Setup].</p>
+  <label for="compression">Compactação</label>
 <select id="compression">
 <option value="lzma">LZMA</option>
 <option value="lzma2">LZMA2</option>
@@ -435,8 +438,8 @@ Setup Studio • Uso pessoal • HTML, CSS e JavaScript
 
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const ids=['name','version','publisher','url','output','source','exe','htmlMode','recursive','extra','extraDest','icon','license','wizardImage','wizardSmall','lang','dest','admin','desktop','start','launch','keepDir','uninstallShortcut','arch','compression','components','readmeEnd','readmeShortcut','readme','log'];
-const defaults={name:'',version:'1.0.0',publisher:'',url:'',output:'',source:'',exe:'',htmlMode:'default',recursive:true,extra:'',extraDest:'Extras',icon:'',license:'',wizardImage:'',wizardSmall:'',lang:'pt',dest:'{autopf}',admin:true,desktop:true,start:true,launch:true,keepDir:true,uninstallShortcut:true,arch:'auto',compression:'lzma',components:false,readmeEnd:false,readmeShortcut:false,readme:'',log:false};
+const ids=['name','version','publisher','url','output','source','exe','htmlMode','recursive','extra','extraDest','icon','license','wizardImage','wizardSmall','lang','dest','admin','desktop','start','launch','keepDir','uninstallShortcut','arch','signTool','compression','components','readmeEnd','readmeShortcut','readme','log'];
+const defaults={name:'',version:'1.0.0',publisher:'',url:'',output:'',source:'',exe:'',htmlMode:'default',recursive:true,extra:'',extraDest:'Extras',icon:'',license:'',wizardImage:'',wizardSmall:'',lang:'pt',dest:'{autopf}',admin:true,desktop:true,start:true,launch:true,keepDir:true,uninstallShortcut:true,arch:'auto',signTool:'',compression:'lzma',components:false,readmeEnd:false,readmeShortcut:false,readme:'',log:false};
 const guid=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID().toUpperCase():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let r=Math.random()*16|0;
 return(c==='x'?r:r&3|8).toString(16)}).toUpperCase();
 let appId=guid();
@@ -452,6 +455,7 @@ const n=val('name'),v=val('version'),pub=val('publisher'),src=val('source'),exe=
 if(!n)errors.push('Informe o nome do programa.');
 if(!v)errors.push('Informe a versão.');
 if(!src)errors.push('Informe a pasta de origem.');
+  if(val('signTool')&&!/^[A-Za-z0-9_-]+$/.test(val('signTool')))errors.push('O nome da ferramenta SignTool deve conter apenas letras, números, _ ou -.');
 if(val('dest')==='__company__'&&!pub)errors.push('Informe o fabricante para usar C:\\Nome da empresa.');
 if(val('components')&&!extra)errors.push('Para habilitar componentes opcionais, informe a pasta adicional.');
 if((val('readmeEnd')||val('readmeShortcut'))&&!val('readme'))errors.push('Informe o arquivo README para abrir ou criar o atalho.');
@@ -477,6 +481,7 @@ const shortcutTarget=edgeMode?edgeExe:'{app}\\'+exe;
 const shortcutExtra=edgeMode?'; Parameters: '+quote(edgeParam):'';
 const dest=val('dest')==='__company__'?'C:\\'+safe(pub||'Empresa'):val('dest');
 const L=['; Gerado pelo Setup Studio','[Setup]',`AppId={{${appId}}`,`AppName=${field(n)}`,`AppVersion=${field(v)}`,`AppPublisher=${field(pub)}`,`DefaultDirName=${dest}\\${safe(n)}`,'DisableProgramGroupPage=yes','Uninstallable=yes',`PrivilegesRequired=${val('admin')?'admin':'lowest'}`,`UsePreviousAppDir=${val('keepDir')?'yes':'no'}`,'OutputDir=Output',`OutputBaseFilename=${safe(val('output')||n+'_Setup')}`,`Compression=${val('compression')}`,'SolidCompression=yes','WizardStyle=modern'];
+  if(val('signTool'))L.push(`SignTool=${field(val('signTool'))}`);
 if(val('log'))L.push('SetupLogging=yes');
 if(val('arch')!=='auto')L.push(`ArchitecturesAllowed=${val('arch')}`);
 if(val('url'))L.push(`AppPublisherURL=${field(val('url'))}`);
